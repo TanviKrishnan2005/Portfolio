@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tanvi-portfolio-blush.vercel.app/sitemap.xml

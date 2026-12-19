@@ -1,67 +1,399 @@
+/* Fonts: self-hosted. Fraunces "soft" cut (wght + SOFT axes) for display, DM Sans for text. */
+@import "@fontsource-variable/fraunces/soft.css";
+@import "@fontsource-variable/fraunces/soft-italic.css";
+@import "@fontsource-variable/dm-sans/wght.css";
+
 @import "tailwindcss";
 
-/* 🌿 Base */
-html {
-  scroll-behavior: smooth;
+/* Greeting faces: tiny files containing only the glyphs of each greeting (see public/fonts). */
+@font-face {
+  font-family: "Greet Devanagari";
+  src: url("/fonts/greet-devanagari.woff2") format("woff2");
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: "Greet Tamil";
+  src: url("/fonts/greet-tamil.woff2") format("woff2");
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: "Greet Malayalam";
+  src: url("/fonts/greet-malayalam.woff2") format("woff2");
+  font-weight: 500;
+  font-display: block;
 }
 
-body {
-  margin: 0;
-  font-family: "Inter", system-ui, sans-serif;
-  background: #FAF7F2;
-  color: #3B2F2F;
+/* ───────────── Tokens ───────────── */
+@theme {
+  /* brand */
+  --color-butter: #FCEA9C;
+  --color-sky: #A8D4F9;
+  --color-burgundy: #590A1C;
+  /* neutrals */
+  --color-ink: #241418;
+  --color-muted: #6B5157;
+  --color-paper: #FFFFFF;
+
+  --font-display: "Fraunces Variable", "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-split: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --shadow-sticker: 3px 3px 0 0 var(--color-burgundy);
+  --shadow-sticker-lg: 5px 5px 0 0 var(--color-burgundy);
 }
 
-/* 🎨 Theme (Cherry Red + Beige) */
-:root {
-  --primary: #7F1D1D;
-  --accent: #B91C1C;
-  --bg: #FAF7F2;
-  --border: #E5DADA;
-  --text: #3B2F2F;
-  --muted: #6B4F4F;
+/* ───────────── Base ───────────── */
+@layer base {
+  html {
+    /* room every page leaves at the bottom for the floating dock */
+    --dock-space: 5.25rem;
+    /* everything is sized in rem, so this one value sets the overall scale */
+    font-size: 87.5%;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-sky);
+    color: var(--color-burgundy);
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--color-burgundy);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
-/* ✨ Modal animation */
-@keyframes fadeIn {
+/* Fraunces at its friendliest: fully soft corners. */
+@utility font-soft {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100;
+}
+
+/* "Sticker" surfaces: burgundy outline + firm offset shadow that shifts on hover. */
+@utility sticker {
+  border: 2px solid var(--color-burgundy);
+  box-shadow: var(--shadow-sticker);
+  transition: transform 180ms var(--ease-out-soft), box-shadow 180ms var(--ease-out-soft),
+    background-color 180ms var(--ease-out-soft), color 180ms var(--ease-out-soft);
+}
+
+@utility sticker-hover {
+  &:hover,
+  &:focus-visible {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-sticker-lg);
+  }
+  &:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 0 var(--color-burgundy);
+  }
+}
+
+/* ───────────── Entrance (hero) ─────────────
+   While the intro plays, hero pieces wait hidden; when it ends (data-intro="done")
+   they rise in, staggered by --d. Returning visitors (skip) get a quick rise on load. */
+.enter {
+  transition: opacity 700ms var(--ease-out-soft), transform 800ms var(--ease-out-soft);
+  transition-delay: var(--d, 0ms);
+}
+
+html[data-intro="play"] .enter {
+  opacity: 0;
+  transform: translateY(18px) scale(0.98);
+}
+
+@keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(15px) scale(0.97);
+    transform: translateY(14px);
   }
+}
+
+html[data-intro="skip"] .enter {
+  animation: rise 650ms var(--ease-out-soft) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* ───────────── Page transition ─────────────
+   Each route fades up gently when you navigate to it. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.page-in {
+  animation: page-in 450ms var(--ease-out-soft) both;
+}
+
+html[data-intro="play"] .page-in {
+  animation: none;
+}
+
+/* ───────────── Intro ───────────── */
+html[data-intro="play"] {
+  overflow: hidden;
+}
+
+.intro-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  background: var(--color-burgundy);
+  transition: transform 900ms var(--ease-split);
+  will-change: transform;
+}
+
+.intro-half.left {
+  left: 0;
+}
+.intro-half.right {
+  right: 0;
+}
+
+/* Each half holds a full-width copy of the stage, so the greeting tears exactly at the centre. */
+.intro-stage {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 200%;
+}
+.intro-half.left .intro-stage {
+  left: 0;
+}
+.intro-half.right .intro-stage {
+  right: 0;
+}
+
+.intro[data-phase="split"] .intro-half.left {
+  transform: translateX(-101%);
+}
+.intro[data-phase="split"] .intro-half.right {
+  transform: translateX(101%);
+}
+.intro[data-fast="true"] .intro-half {
+  transition-duration: 550ms;
+}
+
+.greet {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.9rem;
+  opacity: 0;
+  transform: translateY(22px);
+  filter: blur(10px);
+  transition: opacity 380ms var(--ease-out-soft), transform 520ms var(--ease-out-soft),
+    filter 420ms var(--ease-out-soft);
+}
+.greet.is-in {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+.greet.is-out {
+  opacity: 0;
+  transform: translateY(-16px);
+  filter: blur(6px);
+  transition-duration: 240ms;
+}
+
+.intro-line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-butter);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 320ms var(--ease-split), opacity 200ms ease;
+}
+.intro[data-phase="line"] .intro-line {
+  transform: scaleY(1);
+}
+.intro[data-phase="split"] .intro-line {
+  transform: scaleY(1);
+  opacity: 0;
+}
+
+.intro-chrome {
+  transition: opacity 250ms ease;
+}
+.intro[data-phase="split"] .intro-chrome {
+  opacity: 0;
+}
+
+/* ───────────── Avatar badge ───────────── */
+@keyframes spin {
   to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: rotate(360deg);
   }
 }
 
-.animate-fadeIn {
-  animation: fadeIn 0.25s ease-out;
+.ring-text {
+  animation: spin 40s linear infinite;
+  transform-origin: 50% 50%;
+}
+.avatar-badge:hover .ring-text {
+  animation-play-state: paused;
 }
 
-/* 🎨 Background pattern */
-.bg-pattern {
-  background-image: radial-gradient(#7F1D1D 0.8px, transparent 0.8px);
-  background-size: 18px 18px;
-  opacity: 0.18;
+@keyframes twinkle {
+  0%, 78%, 100% {
+    transform: translate(var(--x), var(--y)) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  84% {
+    transform: translate(var(--x), var(--y)) scale(1.35) rotate(45deg);
+    opacity: 0.75;
+  }
+  90% {
+    transform: translate(var(--x), var(--y)) scale(0.85) rotate(90deg);
+  }
 }
 
-/* 💅 Smooth interactions */
-button,
-a {
-  transition: all 0.2s ease;
+.sparkle {
+  --x: 0px;
+  --y: 0px;
+  transform: translate(var(--x), var(--y));
+  animation: twinkle 5.5s var(--ease-out-soft) infinite;
+  animation-delay: var(--delay, 0s);
+  transition: translate 450ms var(--ease-out-soft);
 }
 
-button:hover,
-a:hover {
-  transform: scale(1.04);
+/* hover / tap: sparkles drift outward */
+.avatar-badge:hover .sparkle,
+.avatar-badge[data-burst="true"] .sparkle {
+  translate: var(--bx, 0) var(--by, 0);
 }
 
-/* 🧁 Card hover */
-.card-hover {
-  transition: all 0.25s ease;
+@keyframes pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 rgb(89 10 28 / 0.45);
+  }
+  70%, 100% {
+    box-shadow: 0 0 0 7px rgb(89 10 28 / 0);
+  }
 }
 
-.card-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+.pulse-dot {
+  animation: pulse-dot 2.2s ease-out infinite;
+}
+
+@keyframes nudge {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.nudge {
+  animation: nudge 1.8s ease-in-out infinite;
+}
+
+/* ───────────── Pixel edge between sections ───────────── */
+.pixel-edge {
+  --edge: var(--color-paper);
+  background-color: transparent;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' shape-rendering='crispEdges'%3E%3Cpath d='M0 12V8h8V4h8V0h8v4h8v8z'/%3E%3C/svg%3E") repeat-x bottom left / 32px 12px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' shape-rendering='crispEdges'%3E%3Cpath d='M0 12V8h8V4h8V0h8v4h8v8z'/%3E%3C/svg%3E") repeat-x bottom left / 32px 12px;
+  background: var(--edge);
+}
+
+/* ───────────── Scroll reveal ───────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 600ms var(--ease-out-soft), transform 700ms var(--ease-out-soft);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ───────────── Carousel ───────────── */
+.carousel-track {
+  --card-w: 80vw;
+  scrollbar-width: none;
+  padding-inline: calc(50% - var(--card-w) / 2);
+  scroll-padding-inline: calc(50% - var(--card-w) / 2);
+}
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 640px) {
+  .carousel-track {
+    --card-w: 66vw;
+  }
+}
+@media (min-width: 1024px) {
+  .carousel-track {
+    --card-w: min(620px, 50vw);
+  }
+}
+.carousel-card {
+  width: var(--card-w);
+  transition: transform 450ms var(--ease-out-soft), opacity 450ms var(--ease-out-soft);
+}
+.carousel-card[data-active="false"] {
+  transform: scale(0.9);
+  opacity: 0.55;
+}
+
+/* ───────────── Project dialog ───────────── */
+dialog.project-dialog::backdrop {
+  background: rgb(89 10 28 / 0.45);
+}
+dialog.project-dialog[open] {
+  animation: dialog-in 300ms var(--ease-out-soft);
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
 }
