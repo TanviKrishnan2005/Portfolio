@@ -2,9 +2,80 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>protfolio</title>
+
+    <!--
+      Decide, before first paint, whether the opening greeting plays:
+      - plays on a first visit (or with ?intro in the URL)
+      - skipped for 7 days after it has been seen, and always with reduced motion
+      CSS keys off <html data-intro="play|skip">, so there is never a flash.
+    -->
+    <script>
+      (function () {
+        var d = document.documentElement
+        try {
+          var force = /[?&]intro\b/.test(location.search)
+          var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          var seen = Number(localStorage.getItem("tanvi:intro-seen")) || 0
+          var recent = Date.now() - seen < 7 * 24 * 60 * 60 * 1000
+          d.dataset.intro = force || (!reduce && !recent) ? "play" : "skip"
+        } catch (e) {
+          d.dataset.intro = "skip"
+        }
+      })()
+    </script>
+    <style>
+      /* paint the intro colour immediately, before the app's CSS and JS arrive */
+      html[data-intro="play"],
+      html[data-intro="play"] body { background: #590A1C; }
+    </style>
+
+    <title>Tanvi Lekshmi RM — AI/ML &amp; Generative AI developer</title>
+    <meta
+      name="description"
+      content="Tanvi Lekshmi RM is a B.Tech Computer Science student at Bennett University who builds AI-powered applications, machine-learning systems and full-stack products. Open to AI/ML and Generative AI internships."
+    />
+    <meta name="author" content="Tanvi Lekshmi RM" />
+    <link rel="canonical" href="https://tanvi-portfolio-blush.vercel.app/" />
+    <meta name="theme-color" content="#FCEA9C" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/greet-devanagari.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/greet-tamil.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/greet-malayalam.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Social sharing -->
+    <meta property="og:site_name" content="Tanvi Lekshmi RM" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tanvi-portfolio-blush.vercel.app/" />
+    <meta property="og:title" content="Tanvi Lekshmi RM — AI/ML & Generative AI developer" />
+    <meta
+      property="og:description"
+      content="Computer Science student building AI-powered applications: agents, ML systems and the full-stack products around them."
+    />
+    <meta property="og:image" content="https://tanvi-portfolio-blush.vercel.app/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tanvi Lekshmi RM's illustrated avatar beside her name: Computer Science student, AI/ML enthusiast, developer" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tanvi Lekshmi RM — AI/ML & Generative AI developer" />
+    <meta name="twitter:image" content="https://tanvi-portfolio-blush.vercel.app/og-image.jpg" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Tanvi Lekshmi RM",
+        "url": "https://tanvi-portfolio-blush.vercel.app/",
+        "description": "B.Tech Computer Science & Engineering student building AI/ML and Generative AI applications.",
+        "affiliation": { "@type": "CollegeOrUniversity", "name": "Bennett University" },
+        "knowsAbout": ["Machine Learning", "Generative AI", "Large Language Models", "AI Agents", "Full-stack Development"],
+        "sameAs": [
+          "https://github.com/TanviKrishnan2005",
+          "https://www.linkedin.com/in/tanvi-lekshmi-r-m-7a452b290/"
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
